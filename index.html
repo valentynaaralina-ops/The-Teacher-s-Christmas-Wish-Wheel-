@@ -1,0 +1,78 @@
+﻿
+<div id="wishapp">
+<style>
+#wishapp{font-family:system-ui,sans-serif;text-align:center;background:radial-gradient(ellipse at top,#234b3b,#102c24 70%);color:#fff4d7;border-radius:20px;padding:20px 12px;overflow:hidden}
+#wishapp h1{font-family:Georgia,serif;font-size:clamp(23px,5vw,36px);color:#ffdc82;margin:6px 0}
+#wishapp .sub{font-size:13px;color:#e5d7b4;margin:0 0 15px}
+#wishapp .wheel{position:relative;width:min(100%,440px);margin:0 auto}
+#wishapp canvas{width:100%;display:block;filter:drop-shadow(0 5px 12px #0007)}
+#wishapp .pointer{position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid #ffe18a;filter:drop-shadow(0 2px 3px #0008);z-index:2}
+#wishapp button{cursor:pointer;border:0;border-radius:30px;font-weight:800;font-size:16px;padding:13px 27px;background:linear-gradient(#ffe69a,#e6ad3e);color:#422b0b;margin:14px 0 8px;box-shadow:0 3px 0 #9c7026}
+#wishapp button:disabled{opacity:.6;cursor:wait}
+#wishapp .result{border:1px solid #d5b56888;border-radius:14px;padding:14px;margin:12px auto 0;background:#ffffff0b;min-height:48px}
+#wishapp .result small{display:block;color:#e6c576;letter-spacing:2px;font-size:10px;margin-bottom:6px}
+#wishapp #wishresult{font-size:21px;font-weight:700}
+#wishapp .stars{letter-spacing:7px;color:#e7bd60}
+</style>
+<div class="stars">✦ ❄ ✦</div>
+<h1>Christmas Wish Wheel</h1>
+<p class="sub">A little Christmas magic for teachers</p>
+<div class="wheel"><div class="pointer"></div><canvas id="wishcanvas" width="900" height="900"></canvas></div>
+<button id="wishspin">🎡 SPIN THE WHEEL</button>
+<div class="result" aria-live="polite"><small>YOUR CHRISTMAS WISH</small><div id="wishresult">Ready for your wish?</div></div>
+<script>
+(()=>{
+const wishes=[
+"Magic Wi-Fi without electricity",
+"Self-filling gradebook",
+"Nobel Prize for zen patience",
+"Endless coffee & chocolate supply",
+"Portal to a tropical beach",
+"100% homework done on time",
+"Salary growing faster than chats",
+"Sleeping with eyes open at meetings",
+"3 wishes (zero lesson plans)",
+"Zero extra paperwork"
+];
+const short=[
+["Magic Wi-Fi","without electricity"],
+["Self-filling","gradebook"],
+["Nobel Prize","for zen patience"],
+["Endless coffee","& chocolate supply"],
+["Portal to a","tropical beach"],
+["100% homework","done on time"],
+["Salary growing","faster than chats"],
+["Sleeping with eyes","open at meetings"],
+["3 wishes","(zero lesson plans)"],
+["Zero extra","paperwork"]
+];
+const colors=["#a91e35","#196846","#a85b1b","#176479","#863b66","#ae2631","#256748","#78501c","#305d88","#813347"];
+const c=document.getElementById("wishcanvas"),ctx=c.getContext("2d"),btn=document.getElementById("wishspin"),out=document.getElementById("wishresult");
+const tau=Math.PI*2,seg=tau/10;let angle=0,busy=false;
+function draw(){
+ctx.clearRect(0,0,900,900);ctx.save();ctx.translate(450,450);
+ctx.beginPath();ctx.arc(0,0,437,0,tau);ctx.fillStyle="#d6a53c";ctx.fill();
+ctx.beginPath();ctx.arc(0,0,426,0,tau);ctx.fillStyle="#f8d77b";ctx.fill();
+ctx.rotate(angle);
+for(let i=0;i<10;i++){
+let a=-Math.PI/2+i*seg,b=a+seg;
+ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,414,a,b);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle="#f1ce78";ctx.lineWidth=3;ctx.stroke();
+ctx.save();ctx.rotate(a+seg/2);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff5da";ctx.font="bold 23px system-ui";
+short[i].forEach((line,j)=>ctx.fillText(line,273,(j-.5)*29,230));
+ctx.font="24px Georgia";ctx.fillStyle="#ffe19a";ctx.fillText("✦",380,0);ctx.restore();
+}
+ctx.restore();ctx.beginPath();ctx.arc(450,450,59,0,tau);ctx.fillStyle="#f4cc70";ctx.fill();ctx.strokeStyle="#916022";ctx.lineWidth=6;ctx.stroke();
+ctx.fillStyle="#8d2031";ctx.font="bold 48px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("★",450,452);
+}
+draw();
+btn.onclick=()=>{
+if(busy)return;busy=true;btn.disabled=true;out.textContent="The magic is happening…";
+const index=Math.floor(Math.random()*10),target=(tau-(index+.5)*seg)%tau;
+const start=angle,delta=((target-start%tau+tau)%tau)+tau*(5+Math.floor(Math.random()*3));
+const t0=performance.now(),duration=4800;
+function frame(t){let p=Math.min(1,(t-t0)/duration);angle=start+delta*(1-Math.pow(1-p,4));draw();if(p<1)requestAnimationFrame(frame);else{angle%=tau;out.textContent="✨ "+wishes[index]+" ✨";btn.disabled=false;btn.textContent="🎡 SPIN AGAIN";busy=false;}}
+requestAnimationFrame(frame);
+};
+})();
+</script>
+</div>
